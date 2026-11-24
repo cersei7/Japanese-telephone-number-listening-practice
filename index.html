@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Japanese Phone Number Listening</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: friendly drill, quick and tactile, like a phone booth next to the classroom
+IDEA: the green Japanese public phone with a message memo pad beside it
+PICTURE: the green phone panel holding the big play button and digit slots
+COLOUR and TYPE: pay-phone green field, white memo, one amber accent; M PLUS Rounded for digits
+LAYOUT: one column: phone panel, memo answer, settings, score
+*/
+:root{color-scheme:light dark;--bg:light-dark(#eef3ef,#0f1a14);--ink:light-dark(#14201a,#e9f2ec);--green:light-dark(#1f8a55,#1d6e46);--green2:light-dark(#176b42,#14543a);--memo:light-dark(#ffffff,#18241d);--line:light-dark(#d7e2da,#2a3a31);--amber:#f2a516;--bad:light-dark(#c8321f,#ff7a66);--good:light-dark(#1f8a55,#6fdca3);--mute:light-dark(#5a6b61,#9fb3a7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:620px;margin:0 auto;padding:20px 16px 48px}
+h1{font:700 28px/1.15 "Noto Sans SC",system-ui,sans-serif;margin:4px 0 14px;text-wrap:balance}
+.phone{background:linear-gradient(160deg,var(--green),var(--green2));border-radius:28px;padding:22px 18px 20px;color:#fff;box-shadow:0 10px 0 var(--green2),0 18px 30px rgba(0,0,0,.18);text-align:center}
+.screen{background:#dff3e6;color:#123;border-radius:14px;padding:14px 10px;margin-bottom:18px;box-shadow:inset 0 3px 0 rgba(0,0,0,.12)}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;font:800 clamp(22px,7vw,34px)/1 "M PLUS Rounded 1c",monospace;min-height:40px;align-items:center}
+.slot{width:1.05em;padding:4px 0;border-bottom:3px solid #8fb79d;text-align:center}
+.slot.dash{width:.5em;border:0;color:#5c7d68}
+.screen{position:relative}
+.slots input.slot{width:1.05em;letter-spacing:0;font:inherit;color:#123;background:transparent;border:0;border-bottom:3px solid #8fb79d;border-radius:4px 4px 0 0;padding:4px 0;margin:0;text-align:center;caret-color:transparent;min-height:0;flex:none}
+.slots input.slot:focus{outline:none;border-color:#1f8a55;background:rgba(31,138,85,.18)}
+.top{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.top h1{margin:4px 0}
+.tb{display:flex;gap:8px;justify-content:flex-end}
+.mode{white-space:nowrap;text-align:center;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--green);background:transparent;color:var(--green);font:600 15px "Noto Sans SC",sans-serif;cursor:pointer}
+.mode[aria-pressed=true]{background:#c8321f;border-color:#c8321f;color:#fff}
+.exambar{display:none;background:#c8321f;color:#fff;border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:14px;font-weight:600}
+body.exam .exambar{display:block}
+.big:disabled .face{background:#c9c2b0;box-shadow:0 6px 0 #9b9585;color:#5d574a}
+.qno{font:600 13px "Noto Sans SC",sans-serif;color:#4d6b58;margin:-4px 0 8px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.solid{background:#fff;color:#176b42;border-color:#fff}
+.slot.ok{color:#14794a}.slot.no{color:#c8321f;border-color:#c8321f}
+.kana{font:500 15px/1.5 "M PLUS Rounded 1c",sans-serif;color:#355;margin-top:10px;min-height:22px;overflow-wrap:anywhere}
+.big{width:120px;height:124px;padding:0;border:0;background:transparent;cursor:pointer;display:inline-grid;place-items:start center;padding-top:6px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.big .face{width:96px;height:96px;border-radius:50%;background:var(--amber);color:#2a1a00;font:700 15px/1.2 "Noto Sans SC",sans-serif;box-shadow:0 6px 0 #b67a07;display:grid;place-items:center;align-content:center;gap:2px;pointer-events:none}
+.big svg{width:30px;height:30px}
+.big:active .face{transform:translateY(4px);box-shadow:0 2px 0 #b67a07}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.btn{min-height:44px;padding:0 18px;border-radius:22px;border:2px solid rgba(255,255,255,.7);background:transparent;color:#fff;font:600 15px "Noto Sans SC",sans-serif;cursor:pointer}
+.memo{background:var(--memo);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:22px}
+label{font-weight:600;display:block;margin-bottom:8px}
+.ans{display:flex;gap:10px}
+input[type=text]{flex:1;font:800 22px "M PLUS Rounded 1c",monospace;letter-spacing:.08em;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);min-height:52px}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.go{min-height:52px;padding:0 20px;border-radius:12px;border:0;background:var(--green);color:#fff;font:600 16px "Noto Sans SC",sans-serif;cursor:pointer}
+.msg{min-height:24px;margin-top:10px;font-weight:600}
+.msg.good{color:var(--good)}.msg.bad{color:var(--bad)}
+.set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:16px}
+.set div{display:flex;flex-direction:column;gap:6px}
+select,input[type=range]{font:16px "Noto Sans SC",sans-serif;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--memo);color:var(--ink);padding:0 8px}
+.score{display:flex;gap:18px;margin-top:16px;color:var(--mute);font-size:14px;flex-wrap:wrap}
+.score b{color:var(--ink);font:800 20px "M PLUS Rounded 1c",sans-serif;margin-right:4px}
+.clear{margin-left:auto;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:transparent;color:var(--mute);font:14px "Noto Sans SC",sans-serif;cursor:pointer}
+.ana h2{font:700 19px/1.25 "Noto Sans SC",system-ui,sans-serif;margin:0 0 10px}
+.ana h3{font-size:15px;margin:16px 0 6px}
+.ana .sum{background:light-dark(#fff4d6,#3a2e12);border-radius:10px;padding:10px 12px;font-weight:600}
+.ana .muted{color:var(--mute);margin:0}
+.ana .r{display:grid;grid-template-columns:9em minmax(0,1fr) 5em;gap:8px;align-items:center;font-size:14px;padding:3px 0}
+.ana .r .t{line-height:1.3}
+.ana .r .n{text-align:right;white-space:nowrap;color:var(--mute);font-variant-numeric:tabular-nums}
+.ana .bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.ana .bar i{display:block;height:100%;background:var(--bad);border-radius:5px}
+.ana ul{margin:4px 0;padding-left:1.2em;font-size:14px}
+.tip{font-size:14px;color:var(--mute);margin-top:18px}
+.tip table{border-collapse:collapse;margin-top:6px}
+.tip td{padding:2px 12px 2px 0}
+.warn{background:#fff4d6;color:#5b3d00;border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px;display:none}
+@media(max-width:600px){.set{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.big:active .face{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><div class="tb"><button class="mode" id="lang" type="button" style="width:96px"></button><button class="mode" id="exam" type="button" aria-pressed="false" style="width:168px"></button></div><h1 data-t="title"></h1></div>
+<div class="exambar" id="exambar" data-t="examBar"></div>
+<div class="phone">
+  <div class="screen">
+    <div class="qno" id="qno"></div>
+    <div class="slots" id="slots"></div>
+    <div class="kana" id="kana"></div>
+  </div>
+  <button class="big" id="play"><span class="face"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span id="playlbl"></span></span></button>
+  <div class="row">
+    <button class="btn" id="prev" data-t="prev"></button>
+    <button class="btn" id="slow" data-t="slow"></button>
+    <button class="btn solid" type="submit" form="form" id="check"></button>
+    <button class="btn" id="next" data-t="next"></button>
+  </div>
+  <div class="row" id="groups"></div>
+</div>
+<div class="warn" id="warn" data-t="warn"></div>
+
+<form class="memo" id="form">
+  <div class="msg" id="msg"></div>
+  <div class="set">
+    <div><label for="fmt" data-t="fmtL"></label>
+      <select id="fmt">
+        <option value="exam" selected data-t="fExam"></option>
+        <option value="genki" data-t="fGenki"></option>
+        <option value="land" data-t="fLand"></option>
+        <option value="mobile" data-t="fMobile"></option>
+        <option value="mix" data-t="fMix"></option>
+      </select></div>
+    <div><label for="rate" data-t="rateL"></label>
+      <select id="rate">
+        <option value="1" selected data-t="r1"></option>
+        <option value="0.85" data-t="r2"></option>
+        <option value="0.65" data-t="r3"></option>
+        <option value="0.4" data-t="r4"></option>
+      </select></div>
+    <div><label for="voice" data-t="voiceL"></label>
+      <select id="voice"></select>
+      <small id="vhint" style="display:none;color:var(--mute)" data-t="vhint"></small></div>
+  </div>
+  <div class="score"><span><b id="ok">0</b><span data-t="sOk"></span></span><span><b id="tot">0</b><span data-t="sTot"></span></span><span><b id="streak">0</b><span data-t="sStreak"></span></span><span><b id="avg">–</b><span data-t="sAvg"></span></span><span><b id="eacc">–</b><span data-t="sExam"></span></span><button class="clear" type="button" id="clear" data-t="clear"></button></div>
+</form>
+
+<section class="memo ana" id="ana">
+  <h2 data-t="anaH"></h2>
+  <div id="anabody"></div>
+</section>
+
+<div class="tip" data-th="tip"></div>
+</div>
+<script>
+{
+const R=['ゼロ','いち','にー','さん','よん','ごー','ろく','なな','はち','きゅう'];
+const $=id=>document.getElementById(id);
+const RO=['zero','ichi','nī','san','yon','gō','roku','nana','hachi','kyū'];
+const I18N={
+zh:{title:'电话号码听力练习',examBar:'考试模式：每题只能播放 2 次，不能慢速、不能分段重听。',play:'播放',prev:'← 上一题',slow:'慢速再听',check:'对答案',next:'下一题 →',
+ warn:'这个浏览器找不到日语语音。iPhone 请在 设置 → 辅助功能 → 朗读内容 → 声音 里下载日语声音，或者换 Safari / Chrome 打开。',
+ fmtL:'号码类型',fExam:'考试格式（123-4567）',fGenki:'Genki 课本风格（51-6751）',fLand:'固定电话（03-1234-5678）',fMobile:'手机（090-1234-5678）',fMix:'随机混合',
+ rateL:'语速',r1:'正常（连着念）',r2:'稍慢（每位停约 0.3 秒）',r3:'慢（每位停约 0.6 秒）',r4:'很慢（每位停约 1 秒）',
+ voiceL:'日语声音（只显示增强版）',vhint:'没找到增强版声音，先显示全部。在 系统设置 → 辅助功能 → 朗读内容 → 管理声音 → 日语 里下载 Kyoko（增强版），刷新页面后就只会显示增强版。',
+ sOk:'答对',sTot:'总题数',sStreak:'连对',sAvg:'平均每题听几次',sExam:'考试模式正确率',clear:'清空记录',clear2:'再点一次确认清空',anaH:'错题分析（考试模式）',
+ tip:'<b>读法提醒</b>：电话号码一个数字一个数字地念，横线念 の。<table><tr><td>0 ゼロ</td><td>1 いち</td><td>2 にー</td><td>3 さん</td><td>4 よん</td></tr><tr><td>5 ごー</td><td>6 ろく</td><td>7 なな</td><td>8 はち</td><td>9 きゅう</td></tr></table>“正常”是连着念；其他语速、慢速再听和分段慢听会一个数字一个数字分开念，靠停顿长短来变慢。电脑语音偶尔会把 0 念成 れい，2 和 5 也不一定拉长，真实考试里两种都会出现。<br>4 的 よん 结尾是鼻音，舌头不动；よる 的 る 舌头会弹一下，后面还有 u 的音。数字里没有 よる，听到 よ 开头的就是 4。',
+ langBtn:'English',examBtn:on=>'考试模式：'+(on?'开':'关'),
+ qno:(i,n,old)=>`第 ${i} 题`+(old?` / 共 ${n} 题（在看以前的题）`:''),
+ examTag:'【考试模式】',allRight:'全对！',wrong:(g,c)=>`你写的：${g}　正确答案：${c}　红色是听错的位置。`,plays:n=>`　这题听了 ${n} 次。`,
+ left:n=>`剩 ${n} 次`,nth:n=>`第 ${n} 次`,part:i=>`第${i}段慢听`,digitAria:k=>`第${k}位`,online:'（在线）',typeFirst:'先听，再点格子把数字打进去。',
+ aNeed:(l,h)=>`再做 ${l} 道考试模式的题就会出现分析（现在 ${h} 道）。只统计考试模式答过的题。`,
+ aSum:(e,n,w,p)=>`考试模式 ${e} 题、${n} 位数字里错了 ${w} 位（${p}）。`,aPerfect:'目前全对，继续保持！',
+ aWorst:l=>`最容易错的是 ${l}。`,aHot:l=>`组合影响明显：${l} 时错得比单独听这个数字多。`,aHotItem:(a,b)=>`「${a}」后面接「${b}」`,
+ aNoHot:'目前看不出明显的组合问题，错误主要跟单个数字的读音有关。题目做得越多，这个判断越准。',sep:'、',
+ hDigits:'每个数字的错误率',hConf:'常见听错',hPairs:'组合：前一位 + 这一位',hPos:'位置',
+ wrongN:(w,n)=>`${w}/${n} 错`,conf:(d,g,c)=>`${d} → 写成 ${g}：${c} 次`,noConf:'还没有听错的数字。',blank:'没写',
+ pairNote:'只列出至少出现 2 次、错过的组合，按“比单独听这个数字多错多少”排序。',pairNone:'数据还不够，组合至少要出现 2 次才统计。',
+ cFirst:'号码第一位',cAfterNo:'の 后面第一位',cMid:'段中间的数字',cLast:'每段最后一位',cRepeat:'和前一位相同（如 44）'},
+en:{title:'Japanese Phone Number Listening',examBar:'Exam mode: each number can be played only 2 times. Slow replay and part replay are off.',play:'Play',prev:'← Previous',slow:'Replay slowly',check:'Check',next:'Next →',
+ warn:'No Japanese voice found in this browser. On iPhone, go to Settings → Accessibility → Spoken Content → Voices and download a Japanese voice, or open this page in Safari / Chrome.',
+ fmtL:'Number format',fExam:'Exam style (123-4567)',fGenki:'Genki textbook style (51-6751)',fLand:'Landline (03-1234-5678)',fMobile:'Mobile (090-1234-5678)',fMix:'Random mix',
+ rateL:'Speed',r1:'Normal (continuous)',r2:'A bit slower (~0.3 s pause per digit)',r3:'Slow (~0.6 s pause per digit)',r4:'Very slow (~1 s pause per digit)',
+ voiceL:'Japanese voice (enhanced only)',vhint:'No enhanced voice found, so all voices are shown. On a Mac, go to System Settings → Accessibility → Spoken Content → System voice → Manage Voices → Japanese, download Kyoko (Enhanced), then reload this page.',
+ sOk:'correct',sTot:'answered',sStreak:'streak',sAvg:'avg. plays per number',sExam:'exam-mode accuracy',clear:'Clear records',clear2:'Click again to clear',anaH:'Mistake analysis (exam mode)',
+ tip:'<b>How phone numbers are read</b>: one digit at a time, and the dash is read as の (no).<table><tr><td>0 ゼロ zero</td><td>1 いち ichi</td><td>2 にー nī</td><td>3 さん san</td><td>4 よん yon</td></tr><tr><td>5 ごー gō</td><td>6 ろく roku</td><td>7 なな nana</td><td>8 はち hachi</td><td>9 きゅう kyū</td></tr></table>“Normal” reads the number in one go. The other speeds, “Replay slowly” and the part buttons read one digit at a time and slow down by adding pauses. The computer voice sometimes says 0 as れい (rei), and 2 and 5 are not always lengthened; you will hear both in real tests.<br>4 よん ends in a nasal hum with no tongue movement; よる (yoru) has a tongue tap and a final u. No digit is read よる, so anything starting with よ is 4.',
+ langBtn:'中文',examBtn:on=>'Exam mode: '+(on?'On':'Off'),
+ qno:(i,n,old)=>`Number ${i}`+(old?` of ${n} (reviewing)`:''),
+ examTag:'[Exam] ',allRight:'All correct!',wrong:(g,c)=>`You wrote: ${g}   Answer: ${c}   Red marks the digits you missed.`,plays:n=>`   Played ${n} time${n===1?'':'s'}.`,
+ left:n=>`${n} left`,nth:n=>`Play #${n}`,part:i=>`Part ${i} slowly`,digitAria:k=>`Digit ${k}`,online:' (online)',typeFirst:'Listen first, then type the digits into the boxes.',
+ aNeed:(l,h)=>`Answer ${l} more in exam mode to see the analysis (${h} so far). Only exam-mode answers are counted.`,
+ aSum:(e,n,w,p)=>`${e} numbers in exam mode: ${w} of ${n} digits wrong (${p}). `,aPerfect:'No mistakes so far. Keep it up!',
+ aWorst:l=>`Most missed: ${l}. `,aHot:l=>`Combinations matter: you miss more when ${l} than when you hear that digit on its own.`,aHotItem:(a,b)=>`“${b}” follows “${a}”`,
+ aNoHot:'No clear combination effect yet; mistakes come mainly from individual digit sounds. This gets more reliable as you answer more.',sep:', ',
+ hDigits:'Error rate by digit',hConf:'Common mix-ups',hPairs:'Combinations: previous + this digit',hPos:'Position',
+ wrongN:(w,n)=>`${w}/${n} wrong`,conf:(d,g,c)=>`${d} → written as ${g}: ${c}×`,noConf:'No mix-ups yet.',blank:'blank',
+ pairNote:'Only pairs seen at least twice and missed at least once, sorted by how much worse they are than the digit alone.',pairNone:'Not enough data yet; a pair must appear at least twice.',
+ cFirst:'First digit',cAfterNo:'First digit after の',cMid:'Middle of a part',cLast:'Last digit of a part',cRepeat:'Same as previous (e.g. 44)'}
+};
+let lang='en';try{lang=localStorage.getItem('denwaLang')||((navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en')}catch(e){}
+if(!I18N[lang])lang='en';
+const T=k=>I18N[lang][k];
+const rd=d=>lang==='en'?`${R[d]} (${RO[d]})`:R[d];
+function applyLang(){
+  document.documentElement.lang=lang==='zh'?'zh':'en';document.title=T('title');
+  for(const el of document.querySelectorAll('[data-t]'))el.textContent=T(el.dataset.t);
+  for(const el of document.querySelectorAll('[data-th]'))el.innerHTML=T(el.dataset.th);
+  $('lang').textContent=T('langBtn');$('play').setAttribute('aria-label',T('play'));
+}
+const d=n=>Array.from({length:n},()=>Math.floor(Math.random()*10)).join('');
+const nz=()=>1+Math.floor(Math.random()*9);
+const gen={
+  exam:()=>`${d(3)}-${d(4)}`,
+  genki:()=>`${nz()}${d(1)}-${nz()}${d(3)}`,
+  land:()=>`0${nz()}-${nz()}${d(3)}-${d(4)}`,
+  mobile:()=>`0${[7,8,9][Math.floor(Math.random()*3)]}0-${d(4)}-${d(4)}`
+};
+let cur='',done=false,ok=0,tot=0,streak=0,jaVoice=null;
+const read=s=>s.split('').map(c=>c==='-'?'の':R[c]).join(' ')+(lang==='en'?'  ·  '+s.split('').map(c=>c==='-'?'no':RO[c]).join(' '):'');
+function pickVoice(){
+  if(!('speechSynthesis' in window))return;
+  const all=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang));
+  /* 只留增强版/高级版声音；一个都没有时才退回全部，并把 Kyoko 排第一 */
+  const hq=all.filter(v=>/enhanced|premium|增强|增強|高品質|拡張/i.test(v.name+' '+v.voiceURI));
+  const vs=hq.length?hq:all.slice().sort((x,y)=>(/kyoko/i.test(y.name)?1:0)-(/kyoko/i.test(x.name)?1:0));
+  $('vhint').style.display=hq.length||!all.length?'none':'block';
+  let saved='';try{saved=localStorage.getItem('denwaVoiceURI')||''}catch(e){}
+  jaVoice=vs.find(v=>v.voiceURI===saved)||vs.find(v=>/kyoko/i.test(v.name))||vs[0]||null;
+  const sel=$('voice');sel.innerHTML='';
+  for(const v of vs){const o=document.createElement('option');o.value=v.voiceURI;o.textContent=v.name+(v.localService?'':T('online'));if(v===jaVoice)o.selected=true;sel.appendChild(o)}
+  $('warn').style.display=(speechSynthesis.getVoices().length&&!jaVoice)?'block':'none';
+}
+$('voice').addEventListener('change',e=>{
+  jaVoice=speechSynthesis.getVoices().find(v=>v.voiceURI===e.target.value)||jaVoice;
+  try{localStorage.setItem('denwaVoiceURI',e.target.value)}catch(x){}
+  speak(0.7,'4-4');
+});
+let run=0;
+function say(text,rate,onend){
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;
+  u.rate=Math.max(0.5,rate);
+  u.onend=onend;u.onerror=onend;
+  speechSynthesis.speak(u);
+}
+function speak(mult,only){
+  if(!('speechSynthesis' in window)){$('warn').style.display='block';return}
+  speechSynthesis.cancel();
+  const src=only||cur;
+  const id=++run,rate=parseFloat($('rate').value)*mult;
+  /* 正常速度：整串一次念完才连贯。用空格隔开的阿拉伯数字，让语音引擎自己按单个数字读（4→よん、0→ゼロ），不会连读吞字 */
+  /* 7 用假名 なな 交给语音：阿拉伯数字 7 在连读里会被念糊成 nena，写成假名语音会按字念清楚 */
+  if(rate>=1){say(src.split('-').map(g=>g.split('').map(c=>c==='7'?'なな':c).join(' ')).join(' の '),1);return}
+  /* 慢速：每个数字单独念，中间停顿 */
+  const gap=Math.round(120+(1-rate)*1400);
+  /* 横线的 の 跟在前一个数字后面一起念，单独一个 の 容易被语音吞掉 */
+  const parts=[];
+  for(const c of src){if(c==='-'&&parts.length)parts[parts.length-1]+=' の';else if(c!=='-')parts.push(c)}
+  let i=0;
+  const step=()=>{
+    if(id!==run||i>=parts.length)return;
+    const p=parts[i++];
+    say(p,1,()=>{if(id===run)setTimeout(step,p.endsWith('の')?gap*1.6:gap)});
+  };
+  step();
+}
+function slots(res){
+  let i=0;
+  $('slots').innerHTML=cur.split('').map(c=>{
+    if(c==='-')return '<span class="slot dash">-</span>';
+    const k=i++;
+    if(res)return `<span class="slot ${res[k]?'ok':'no'}">${c}</span>`;
+    return `<input class="slot" type="text" data-i="${k}" inputmode="numeric" maxlength="2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="${T('digitAria')(k+1)}">`;
+  }).join('');
+}
+const want=()=>cur.replace(/-/g,'');
+const boxes=()=>[...document.querySelectorAll('#slots input.slot')];
+/* 全角数字也转成半角，只留最后输入的一位 */
+const toDigit=v=>{const m=v.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).match(/\d/g);return m?m[m.length-1]:''};
+const go=(i)=>{const b=boxes()[i];if(b){b.focus();b.select()}};
+$('slots').addEventListener('input',e=>{
+  const b=e.target.closest('input.slot');if(!b||e.isComposing)return;
+  b.value=toDigit(b.value);
+  if(b.value)go(+b.dataset.i+1);
+});
+$('slots').addEventListener('compositionend',e=>{const b=e.target.closest('input.slot');if(b){b.value=toDigit(b.value);if(b.value)go(+b.dataset.i+1)}});
+$('slots').addEventListener('keydown',e=>{
+  const b=e.target.closest('input.slot');if(!b)return;const i=+b.dataset.i;
+  if(e.key==='Backspace'&&!b.value){e.preventDefault();const p=boxes()[i-1];if(p){p.value='';p.focus()}}
+  else if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}
+  else if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}
+  else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();$('form').requestSubmit()}
+});
+/* 焦点不在格子里时：键盘打数字直接填进第一个空格，删除键删最后一位，回车对答案 */
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+  if(e.target.closest&&e.target.closest('#slots input.slot'))return;
+  if(e.key==='Enter'){e.preventDefault();e.target.blur&&e.target.blur();$('form').requestSubmit();return}
+  if(done)return;
+  const bs=boxes();
+  if(/^[0-9]$/.test(e.key)){
+    const k=bs.findIndex(b=>!b.value);if(k<0)return;
+    e.preventDefault();bs[k].value=e.key;go(k+1<bs.length?k+1:k);
+  }else if(e.key==='Backspace'&&e.target.tagName!=='INPUT'){
+    const f=bs.filter(b=>b.value);if(!f.length)return;
+    e.preventDefault();const last=f[f.length-1];last.value='';last.focus();
+  }
+});
+$('slots').addEventListener('focusin',e=>{const b=e.target.closest('input.slot');if(b)b.select()});
+/* 每道题存进 hist，可以来回翻看 */
+const hist=[];let idx=-1;
+function saveTyped(){const h=hist[idx];if(h&&!h.res)h.typed=boxes().map(b=>b.value)}
+function show(){
+  const h=hist[idx];
+  run++;if('speechSynthesis' in window)speechSynthesis.cancel();
+  cur=h.num;done=!!h.res;
+  $('groups').innerHTML=cur.split('-').map((g,i)=>`<button class="btn" type="button" data-g="${g}">${T('part')(i+1)}</button>`).join('');
+  $('prev').disabled=idx===0;
+  $('qno').textContent=T('qno')(idx+1,hist.length,idx<hist.length-1);
+  if(h.res){
+    slots(h.res);$('kana').textContent=read(cur);
+    $('msg').textContent=(h.exam?T('examTag'):'')+(h.right?T('allRight'):T('wrong')(h.got,cur))+T('plays')(h.plays||0);
+    $('msg').className='msg '+(h.right?'good':'bad');
+    $('check').textContent=T('next');
+  }else{
+    slots(null);(h.typed||[]).forEach((v,i)=>{const b=boxes()[i];if(b)b.value=v});
+    $('kana').textContent='';$('msg').textContent='';$('msg').className='msg';
+    $('check').textContent=T('check');
+  }
+  playUI();
+}
+function next(){
+  saveTyped();
+  if(idx<hist.length-1){idx++;show();if(!hist[idx].res&&!exam)playReq(1);return}
+  const f=$('fmt').value;
+  const k=f==='mix'?['exam','genki','land','mobile'][Math.floor(Math.random()*4)]:f;
+  hist.push({num:gen[k](),plays:0});idx=hist.length-1;show();
+}
+function prev(){if(idx>0){saveTyped();idx--;show();save()}}
+let exam=false;const LIMIT=2;
+/* 没对答案之前，每次播放（包括慢速、分段）都记一次；考试模式只许正常播放 2 次 */
+function playReq(mult,only){
+  const h=hist[idx];
+  if(h&&!h.res){
+    if(exam&&(mult!==1||only))return;
+    if(exam&&h.plays>=LIMIT)return;
+    h.plays=(h.plays||0)+1;save();
+  }
+  playUI();speak(mult,only);
+}
+function playUI(){
+  const h=hist[idx];if(!h)return;
+  const live=!h.res,lock=exam&&live;
+  const left=LIMIT-(h.plays||0);
+  $('playlbl').textContent=lock?T('left')(Math.max(0,left)):(live&&h.plays?T('nth')(h.plays):T('play'));
+  $('play').disabled=lock&&left<=0;
+  $('slow').disabled=lock;
+  for(const b of $('groups').querySelectorAll('button'))b.disabled=lock;
+}
+function analyze(){
+  const E=hist.filter(h=>h.res&&h.exam),el=$('anabody');
+  if(E.length<3){el.innerHTML=`<p class="muted">${T('aNeed')(3-E.length,E.length)}</p>`;return}
+  const per=Array.from({length:10},()=>({n:0,w:0})),conf={},pair={},ctx={};
+  const add=(o,k,w)=>{o[k]=o[k]||{n:0,w:0};o[k].n++;if(w)o[k].w++};
+  for(const h of E){let k=0;
+    h.num.split('-').forEach((g,gi)=>[...g].forEach((d,j)=>{
+      const got=h.got[k++],w=got!==d;
+      per[d].n++;if(w){per[d].w++;conf[d+'>'+got]=(conf[d+'>'+got]||0)+1}
+      const prev=j>0?g[j-1]:(gi>0?'の':null);
+      if(prev)add(pair,prev+'|'+d,w);
+      add(ctx,j===0?(gi===0?'cFirst':'cAfterNo'):(j===g.length-1?'cLast':'cMid'),w);
+      if(j>0&&g[j-1]===d)add(ctx,'cRepeat',w);
+    }))}
+  const N=per.reduce((t,x)=>t+x.n,0),W=per.reduce((t,x)=>t+x.w,0),base=W/N;
+  const pc=x=>Math.round(x*100)+'%',nm=d=>d==='の'?'の':d==='_'?T('blank'):`${d} ${rd(d)}`;
+  const row=(t,o)=>`<div class="r"><span class="t">${t}</span><span class="bar"><i style="width:${o.n?o.w/o.n*100:0}%"></i></span><span class="n">${T('wrongN')(o.w,o.n)}</span></div>`;
+  const digits=per.map((o,d)=>({d:String(d),...o})).filter(o=>o.n).sort((a,b)=>b.w/b.n-a.w/a.n||b.n-a.n);
+  const confs=Object.entries(conf).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const pairs=Object.entries(pair).map(([k,o])=>{const [a,b]=k.split('|');return{a,b,...o,r:o.w/o.n,solo:per[b].w/per[b].n}})
+    .filter(p=>p.n>=2&&p.w>=1).sort((x,y)=>(y.r-y.solo)-(x.r-x.solo)||y.w-x.w).slice(0,6);
+  const hot=pairs.filter(p=>p.r-p.solo>=0.2&&p.w>=2);
+  let sum=T('aSum')(E.length,N,W,pc(base));
+  if(!W)sum+=T('aPerfect');
+  else{
+    const worst=digits.filter(o=>o.w).slice(0,2).map(o=>`${o.d} ${rd(o.d)}`).join(T('sep'));
+    sum+=T('aWorst')(worst);
+    sum+=hot.length?T('aHot')(hot.slice(0,2).map(p=>T('aHotItem')(nm(p.a),nm(p.b))).join(T('sep')))
+      :T('aNoHot');
+  }
+  el.innerHTML=`<div class="sum">${sum}</div>
+  <h3>${T('hDigits')}</h3>${digits.map(o=>row(`${o.d} ${rd(o.d)}`,o)).join('')}
+  <h3>${T('hConf')}</h3>${confs.length?'<ul>'+confs.map(([k,c])=>{const [d,g]=k.split('>');return`<li>${T('conf')(nm(d),nm(g),c)}</li>`}).join('')+'</ul>':`<p class="muted">${T('noConf')}</p>`}
+  <h3>${T('hPairs')}</h3>${pairs.length?pairs.map(p=>row(`${p.a==='の'?'の':R[p.a]}+${R[p.b]}`,p)).join('')+`<p class="muted">${T('pairNote')}</p>`:`<p class="muted">${T('pairNone')}</p>`}
+  <h3>${T('hPos')}</h3>${Object.entries(ctx).map(([k,o])=>row(T(k),o)).join('')}`;
+}
+/* 记录存在这个浏览器里，刷新或页面更新后还在 */
+const KEY='denwaData1';
+function save(){saveTyped();try{localStorage.setItem(KEY,JSON.stringify({hist,idx,ok,tot,streak,exam}))}catch(e){}}
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(!d||!Array.isArray(d.hist)||!d.hist.length)return false;
+    hist.push(...d.hist.filter(h=>h&&typeof h.num==='string'&&/^[0-9-]+$/.test(h.num)));
+    if(!hist.length)return false;
+    idx=Math.min(Math.max(0,d.idx|0),hist.length-1);ok=d.ok|0;tot=d.tot|0;streak=d.streak|0;
+    if(d.exam)setExam(true);
+    return true}catch(e){return false}
+}
+function stats(){
+  analyze();
+  const a=hist.filter(h=>h.res);
+  $('avg').textContent=a.length?(a.reduce((t,h)=>t+(h.plays||0),0)/a.length).toFixed(1):'–';
+  const e=a.filter(h=>h.exam);
+  $('eacc').textContent=e.length?Math.round(e.filter(h=>h.right).length/e.length*100)+'%':'–';
+}
+function setExam(on){
+  exam=on;document.body.classList.toggle('exam',exam);
+  $('exam').setAttribute('aria-pressed',exam);$('exam').textContent=T('examBtn')(exam);
+}
+$('exam').addEventListener('click',()=>{setExam(!exam);playUI();save()});
+let clearArm=false;
+$('clear').addEventListener('click',()=>{
+  if(!clearArm){clearArm=true;$('clear').textContent=T('clear2');setTimeout(()=>{clearArm=false;$('clear').textContent=T('clear')},3000);return}
+  try{localStorage.removeItem(KEY)}catch(e){}
+  hist.length=0;idx=-1;ok=tot=streak=0;clearArm=false;$('clear').textContent=T('clear');
+  $('ok').textContent=0;$('tot').textContent=0;$('streak').textContent=0;stats();next();save();
+});
+$('play').addEventListener('click',()=>{playReq(1)});
+$('slow').addEventListener('click',()=>{playReq(0.7)});
+$('groups').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b&&!b.disabled)playReq(0.6,b.dataset.g)});
+$('next').addEventListener('click',()=>{const fresh=idx===hist.length-1;next();if(fresh&&!exam)playReq(1);save()});
+$('prev').addEventListener('click',prev);
+$('fmt').addEventListener('change',()=>{saveTyped();idx=hist.length-1;next();save()});
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(done){$('next').click();return}
+  const w=want(),got=boxes().map(b=>b.value||'_').join('');
+  if(!/\d/.test(got)){$('msg').textContent=T('typeFirst');$('msg').className='msg';go(0);return}
+  const res=w.split('').map((c,i)=>got[i]===c);
+  const right=got===w;
+  Object.assign(hist[idx],{got,res,right,exam});
+  tot++;if(right){ok++;streak++}else streak=0;
+  $('ok').textContent=ok;$('tot').textContent=tot;$('streak').textContent=streak;
+  stats();show();save();
+});
+applyLang();setExam(false);
+$('lang').addEventListener('click',()=>{
+  saveTyped();lang=lang==='zh'?'en':'zh';try{localStorage.setItem('denwaLang',lang)}catch(e){}
+  applyLang();setExam(exam);if(window.speechSynthesis)pickVoice();analyze();if(idx>=0)show();
+});
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+if(load()){$('ok').textContent=ok;$('tot').textContent=tot;$('streak').textContent=streak;stats();show()}
+else{analyze();next();save()}
+}
+</script>
+</body>
+</html>
