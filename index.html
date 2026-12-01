@@ -144,7 +144,7 @@ zh:{title:'电话号码听力练习',examBar:'考试模式：每题只能播放 
  rateL:'语速',r1:'正常（连着念）',r2:'稍慢（每位停约 0.3 秒）',r3:'慢（每位停约 0.6 秒）',r4:'很慢（每位停约 1 秒）',
  voiceL:'日语声音（只显示增强版）',vhint:'没找到增强版声音，先显示全部。在 系统设置 → 辅助功能 → 朗读内容 → 管理声音 → 日语 里下载 Kyoko（增强版），刷新页面后就只会显示增强版。',
  sOk:'答对',sTot:'总题数',sStreak:'连对',sAvg:'平均每题听几次',sExam:'考试模式正确率',clear:'清空记录',clear2:'再点一次确认清空',anaH:'错题分析（考试模式）',
- tip:'<b>读法提醒</b>：电话号码一个数字一个数字地念，横线念 の。<table><tr><td>0 ゼロ</td><td>1 いち</td><td>2 にー</td><td>3 さん</td><td>4 よん</td></tr><tr><td>5 ごー</td><td>6 ろく</td><td>7 なな</td><td>8 はち</td><td>9 きゅう</td></tr></table>“正常”是连着念；其他语速、慢速再听和分段慢听会一个数字一个数字分开念，靠停顿长短来变慢。电脑语音偶尔会把 0 念成 れい，2 和 5 也不一定拉长，真实考试里两种都会出现。<br>4 的 よん 结尾是鼻音，舌头不动；よる 的 る 舌头会弹一下，后面还有 u 的音。数字里没有 よる，听到 よ 开头的就是 4。',
+ tip:'<b>读法提醒</b>：电话号码一个数字一个数字地念，横线念 の。<table><tr><td>0 ゼロ</td><td>1 いち</td><td>2 にー</td><td>3 さん</td><td>4 よん</td></tr><tr><td>5 ごー</td><td>6 ろく</td><td>7 なな</td><td>8 はち</td><td>9 きゅう</td></tr></table>“正常”是连着念；其他语速、慢速再听和分段慢听会一个数字一个数字分开念，靠停顿长短来变慢。电脑语音偶尔会把 0 念成 れい，2 和 5 也不一定拉长，真实考试里两种都会出现。<br>4 的 よん 结尾是鼻音，舌头不动；よる 的 る 舌头会弹一下，后面还有 u 的音。数字里没有 よる，听到 よ 开头的就是 4。<br><br>本站用 GoatCounter 统计匿名的访问次数和答题次数，不收集任何个人信息，你的答题记录只保存在你自己的浏览器里。',
  langBtn:'English',examBtn:on=>'考试模式：'+(on?'开':'关'),
  qno:(i,n,old)=>`第 ${i} 题`+(old?` / 共 ${n} 题（在看以前的题）`:''),
  examTag:'【考试模式】',allRight:'全对！',wrong:(g,c)=>`你写的：${g}　正确答案：${c}　红色是听错的位置。`,plays:n=>`　这题听了 ${n} 次。`,
@@ -163,7 +163,7 @@ en:{title:'Japanese Phone Number Listening',examBar:'Exam mode: each number can 
  rateL:'Speed',r1:'Normal (continuous)',r2:'A bit slower (~0.3 s pause per digit)',r3:'Slow (~0.6 s pause per digit)',r4:'Very slow (~1 s pause per digit)',
  voiceL:'Japanese voice (enhanced only)',vhint:'No enhanced voice found, so all voices are shown. On a Mac, go to System Settings → Accessibility → Spoken Content → System voice → Manage Voices → Japanese, download Kyoko (Enhanced), then reload this page.',
  sOk:'correct',sTot:'answered',sStreak:'streak',sAvg:'avg. plays per number',sExam:'exam-mode accuracy',clear:'Clear records',clear2:'Click again to clear',anaH:'Mistake analysis (exam mode)',
- tip:'<b>How phone numbers are read</b>: one digit at a time, and the dash is read as の (no).<table><tr><td>0 ゼロ zero</td><td>1 いち ichi</td><td>2 にー nī</td><td>3 さん san</td><td>4 よん yon</td></tr><tr><td>5 ごー gō</td><td>6 ろく roku</td><td>7 なな nana</td><td>8 はち hachi</td><td>9 きゅう kyū</td></tr></table>“Normal” reads the number in one go. The other speeds, “Replay slowly” and the part buttons read one digit at a time and slow down by adding pauses. The computer voice sometimes says 0 as れい (rei), and 2 and 5 are not always lengthened; you will hear both in real tests.<br>4 よん ends in a nasal hum with no tongue movement; よる (yoru) has a tongue tap and a final u. No digit is read よる, so anything starting with よ is 4.',
+ tip:'<b>How phone numbers are read</b>: one digit at a time, and the dash is read as の (no).<table><tr><td>0 ゼロ zero</td><td>1 いち ichi</td><td>2 にー nī</td><td>3 さん san</td><td>4 よん yon</td></tr><tr><td>5 ごー gō</td><td>6 ろく roku</td><td>7 なな nana</td><td>8 はち hachi</td><td>9 きゅう kyū</td></tr></table>“Normal” reads the number in one go. The other speeds, “Replay slowly” and the part buttons read one digit at a time and slow down by adding pauses. The computer voice sometimes says 0 as れい (rei), and 2 and 5 are not always lengthened; you will hear both in real tests.<br>4 よん ends in a nasal hum with no tongue movement; よる (yoru) has a tongue tap and a final u. No digit is read よる, so anything starting with よ is 4.<br><br>This site uses GoatCounter to count anonymous visits and answers. No personal information is collected; your records stay in your own browser.',
  langBtn:'中文',examBtn:on=>'Exam mode: '+(on?'On':'Off'),
  qno:(i,n,old)=>`Number ${i}`+(old?` of ${n} (reviewing)`:''),
  examTag:'[Exam] ',allRight:'All correct!',wrong:(g,c)=>`You wrote: ${g}   Answer: ${c}   Red marks the digits you missed.`,plays:n=>`   Played ${n} time${n===1?'':'s'}.`,
@@ -418,6 +418,7 @@ $('form').addEventListener('submit',e=>{
   const res=w.split('').map((c,i)=>got[i]===c);
   const right=got===w;
   Object.assign(hist[idx],{got,res,right,exam});
+  try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:exam?'answer-exam':'answer-practice',title:exam?'Answer checked (exam)':'Answer checked (practice)',event:true})}catch(x){}
   tot++;if(right){ok++;streak++}else streak=0;
   $('ok').textContent=ok;$('tot').textContent=tot;$('streak').textContent=streak;
   stats();show();save();
@@ -432,5 +433,6 @@ if(load()){$('ok').textContent=ok;$('tot').textContent=tot;$('streak').textConte
 else{analyze();next();save()}
 }
 </script>
+<script data-goatcounter="https://denwa-listening.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
